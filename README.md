@@ -1,6 +1,8 @@
 # NYCON ENGINEERS — Vertical Mobility & Elevator Systems
 ### *"Service Before Self"*
 
+**Live Website:** [https://devrajpandey1606.github.io/nycon-engineers-website/](https://devrajpandey1606.github.io/nycon-engineers-website/)
+
 A vibrant, responsive, full-stack web platform for **Nycon Engineers**, designed to run cleanly in a **single repository** across three modes:
 
 1. **Live Cloud Mode (GitHub Pages + Firebase):** Static hosting on GitHub Pages backed by **Firebase Authentication** and **Cloud Firestore** (real shared Admin Portal, live public ticket tracking, persistent fleet telemetry, and append-only audit trail across all devices — with zero passwords or secrets in this repository).
@@ -11,7 +13,7 @@ A vibrant, responsive, full-stack web platform for **Nycon Engineers**, designed
 
 ## Live Links (GitHub Pages)
 
-- **Public Website:** https://devrajpandey1606.github.io/nycon-engineers-website/
+- **Main Website:** https://devrajpandey1606.github.io/nycon-engineers-website/
 - **Admin Command Matrix:** https://devrajpandey1606.github.io/nycon-engineers-website/admin.html
 - **Access & Permissions Manager:** https://devrajpandey1606.github.io/nycon-engineers-website/access.html
 
