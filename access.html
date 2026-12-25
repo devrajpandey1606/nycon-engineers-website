@@ -208,8 +208,8 @@
 
           <div class="form-grid" style="gap:0.65rem;">
             <div class="form-group">
-              <label class="form-label" for="accUsername">Admin ID</label>
-              <input type="text" id="accUsername" class="form-control" placeholder="e.g. david_h" required>
+              <label class="form-label" for="accUsername">Admin Email (Login ID)</label>
+              <input type="email" id="accUsername" class="form-control" placeholder="e.g. staff@nyconengineers.com" required>
             </div>
             <div class="form-group">
               <label class="form-label" for="accPassword">Password</label>
@@ -311,6 +311,10 @@
 
   <div id="globalNyconToast" class="nycon-toast"></div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/access.js"></script>
 </body>

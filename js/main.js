@@ -147,8 +147,8 @@ function initSecretAdminGateway() {
 
                 <form id="secretLoginForm" style="display:flex;flex-direction:column;gap:0.95rem;">
                     <div class="form-group">
-                        <label class="form-label" for="adminUserField">Admin ID / Username</label>
-                        <input type="text" id="adminUserField" class="form-control" placeholder="Enter Admin ID" autocomplete="username" required>
+                        <label class="form-label" for="adminUserField">Admin Email / ID</label>
+                        <input type="text" id="adminUserField" class="form-control" placeholder="Enter Admin Email" autocomplete="username" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="adminPassField">Password</label>

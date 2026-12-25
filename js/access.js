@@ -22,10 +22,38 @@ function escapeHtml(str) {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-function initAccessPortal() {
+async function initAccessPortal() {
+    if (window.VertexAPI.waitForAuth) {
+        await window.VertexAPI.waitForAuth();
+    }
+    const isCloud = window.VertexAPI.isFirebaseMode && window.VertexAPI.isFirebaseMode();
+    if (isCloud) {
+        const quickCard = document.querySelector('.access-card-wide');
+        if (quickCard) quickCard.style.display = 'none';
+
+        if (!window.VertexAPI.isLoggedIn() || !window.VertexAPI.hasPermission('access:manage')) {
+            renderSessionStatus();
+            const grid = document.querySelector('.access-grid');
+            const reg  = document.querySelector('.registry-panel');
+            if (grid) {
+                grid.innerHTML = `
+                    <div class="access-card access-card-wide" style="text-align:center;padding:2.5rem 1.5rem;">
+                        <h2 style="margin-bottom:0.5rem;">Restricted RBAC Authority</h2>
+                        <p style="font-size:0.92rem;color:var(--ink-muted);max-width:480px;margin:0 auto 1.25rem;">
+                            Sign in with a verified <strong>Super Administrator</strong> Firebase account holding <code>access:manage</code> permission to view or update admin roles, staff accounts, and delegation records.
+                        </p>
+                        <a href="admin.html" class="btn btn-primary btn-lg">Sign In via Admin Portal &rarr;</a>
+                    </div>
+                `;
+            }
+            if (reg) reg.style.display = 'none';
+            return;
+        }
+    }
+
     renderSessionStatus();
     initPermissionCheckboxes();
-    initDirectAuthButtons();
+    if (!isCloud) initDirectAuthButtons();
     initMagicPassGenerator();
     initAccountProvisioning();
     initRegistryTables();
@@ -69,10 +97,14 @@ function renderSessionStatus() {
         return `<span class="perm-chip success">${escapeHtml(def ? def.label : p)}</span>`;
     }).join('');
 
-    logoutBtn.onclick = () => {
-        window.VertexAPI.logout();
+    logoutBtn.onclick = async () => {
+        await window.VertexAPI.logout();
         accessToast('Disconnected active session');
-        renderSessionStatus();
+        if (window.VertexAPI.isFirebaseMode && window.VertexAPI.isFirebaseMode()) {
+            window.location.reload();
+        } else {
+            renderSessionStatus();
+        }
     };
 }
 
@@ -207,8 +239,11 @@ async function renderAccountsTable() {
     const accounts = await window.VertexAPI.getAdminAccounts();
     badge.textContent = `${accounts.length} Accounts`;
 
+    const isCloud = window.VertexAPI.isFirebaseMode && window.VertexAPI.isFirebaseMode();
+    const myUid = (window.VertexAPI.getOperatorInfo() || {}).uid || '';
     tbody.innerHTML = accounts.map(a => {
-        const isMaster = (a.username || '').toLowerCase() === 'admin';
+        const keyId = isCloud ? (a.uid || a.id) : a.username;
+        const isRootOrSelf = (a.username || '').toLowerCase() === 'admin' || (isCloud && myUid && a.uid === myUid);
         const perms = a.permissions || window.VertexAPI.ROLE_PERMISSIONS[a.role] || [];
         const chips = perms.map(p => {
             const def = window.VertexAPI.ALL_PERMISSIONS.find(i => i.key === p);
@@ -217,14 +252,14 @@ async function renderAccountsTable() {
 
         return `
             <tr>
-                <td><strong style="color:var(--ink-primary);">${escapeHtml(a.name)}</strong>${isMaster ? ' <span class="admin-title-badge" style="font-size:0.6rem;">Root</span>' : ''}</td>
-                <td><code class="mono" style="font-weight:700;color:var(--brand-primary);background:var(--brand-sky-soft);padding:0.2rem 0.55rem;border-radius:6px;">${escapeHtml(a.username)}</code></td>
+                <td><strong style="color:var(--ink-primary);">${escapeHtml(a.name)}</strong>${a.role === 'Super Administrator' ? ' <span class="admin-title-badge" style="font-size:0.6rem;">Root</span>' : ''}</td>
+                <td><code class="mono" style="font-weight:700;color:var(--brand-primary);background:var(--brand-sky-soft);padding:0.2rem 0.55rem;border-radius:6px;">${escapeHtml(a.email || a.username)}</code></td>
                 <td><div style="font-weight:700;color:var(--ink-primary);font-size:0.84rem;">${escapeHtml(window.VertexAPI.normalizeRole(a.role))}</div><div class="perm-chip-list">${chips}</div></td>
                 <td style="font-size:0.84rem;color:var(--ink-muted);">${escapeHtml(a.station || 'Central Desk')}</td>
                 <td style="text-align:right;white-space:nowrap;">
-                    <div style="display:inline-flex;gap:0.4rem;align-items:center;" id="accActions_${escapeHtml(a.username)}">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="testAccountSession('${escapeHtml(a.username)}')">Test Session &rarr;</button>
-                        ${!isMaster ? `<button type="button" class="btn btn-danger-outline btn-sm" onclick="confirmDeleteAccount('${escapeHtml(a.username)}')">Delete</button>` : ''}
+                    <div style="display:inline-flex;gap:0.4rem;align-items:center;" id="accActions_${escapeHtml(keyId)}">
+                        ${!isCloud ? `<button type="button" class="btn btn-primary btn-sm" onclick="testAccountSession('${escapeHtml(a.username)}')">Test Session &rarr;</button>` : ''}
+                        ${!isRootOrSelf ? `<button type="button" class="btn btn-danger-outline btn-sm" onclick="confirmDeleteAccount('${escapeHtml(keyId)}')">${isCloud ? 'Revoke' : 'Delete'}</button>` : '<span style="font-size:0.72rem;color:var(--ink-muted);">Active Self</span>'}
                     </div>
                 </td>
             </tr>
@@ -261,6 +296,7 @@ async function renderPassesTable() {
             return `<span class="perm-chip">${escapeHtml(def ? def.label : perm)}</span>`;
         }).join('');
 
+        const isCloud = window.VertexAPI.isFirebaseMode && window.VertexAPI.isFirebaseMode();
         return `
             <tr>
                 <td><strong style="color:var(--ink-primary);">${escapeHtml(p.name)}</strong><div class="mono" style="font-size:0.72rem;color:var(--ink-muted);">${escapeHtml(p.id)}</div></td>
@@ -270,7 +306,7 @@ async function renderPassesTable() {
                 <td>${statusBadge}</td>
                 <td style="text-align:right;white-space:nowrap;">
                     <div style="display:inline-flex;gap:0.4rem;align-items:center;" id="passActions_${escapeHtml(p.id)}">
-                        ${!isRevoked && !isExpired ? `<a href="${magicUrl}" class="btn btn-primary btn-sm">Launch &rarr;</a><button type="button" class="btn btn-outline btn-sm" onclick="copyDirectLink('${magicUrl}')">Copy</button>` : ''}
+                        ${!isCloud && !isRevoked && !isExpired ? `<a href="${magicUrl}" class="btn btn-primary btn-sm">Launch &rarr;</a><button type="button" class="btn btn-outline btn-sm" onclick="copyDirectLink('${magicUrl}')">Copy</button>` : ''}
                         <button type="button" class="btn btn-outline btn-sm" onclick="togglePassStatus('${escapeHtml(p.id)}')">${isRevoked ? 'Activate' : 'Revoke'}</button>
                         <button type="button" class="btn btn-danger-outline btn-sm" onclick="confirmDeletePass('${escapeHtml(p.id)}')">Delete</button>
                     </div>

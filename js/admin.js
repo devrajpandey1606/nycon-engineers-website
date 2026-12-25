@@ -67,8 +67,9 @@ async function initAdminPortal() {
         }
     }
 
-    // 2. Check session
-    if (!window.VertexAPI.isLoggedIn()) {
+    // 2. Check session (wait for Firebase Auth state hydration if in cloud mode)
+    const loggedIn = window.VertexAPI.waitForAuth ? await window.VertexAPI.waitForAuth() : window.VertexAPI.isLoggedIn();
+    if (!loggedIn) {
         if (authGate) authGate.style.display = 'flex';
         if (dashboard) dashboard.style.display = 'none';
     } else {
@@ -103,9 +104,9 @@ async function initAdminPortal() {
     }
 
     if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
+        logoutBtn.addEventListener('click', async () => {
             clearInterval(liveTickTimer);
-            window.VertexAPI.logout();
+            await window.VertexAPI.logout();
             window.location.href = 'admin.html';
         });
     }
@@ -250,7 +251,8 @@ async function loadDashboardData() {
         if (badge) {
             if (serverStatus && serverStatus.online) {
                 badge.className = 'badge-vibrant badge-emerald';
-                badge.innerHTML = `<span class="pulse-dot"></span><span>BACKEND ONLINE</span>`;
+                const label = serverStatus.mode === 'firebase' ? 'FIREBASE CLOUD' : 'BACKEND ONLINE';
+                badge.innerHTML = `<span class="pulse-dot"></span><span>${label}</span>`;
             } else {
                 badge.className = 'badge-vibrant';
                 badge.innerHTML = `<span class="pulse-dot ocean"></span><span>LOCAL SYNC</span>`;

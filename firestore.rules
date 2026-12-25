@@ -1,0 +1,495 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Nycon Engineers (Cloud Firestore Standard)
+// ===============================================================
+//
+// Collection: inquiries/{ticketId}
+// Document ID: ^NYC-[0-9]{5}$ (e.g., NYC-90412)
+// Visibility: Private customer PII (write-only for public, RBAC read/manage)
+// Fields (18 required, strictly no extraneous keys):
+//   - id: string (required, immutable, must equal ticketId)
+//   - timestamp: string (required, immutable, 10..40 chars, ISO 8601 format)
+//   - customerName: string (required, immutable, 1..120 chars)
+//   - email: string (required, immutable, 3..160 chars, valid email pattern)
+//   - phone: string (required, immutable, 0..40 chars)
+//   - company: string (required, immutable, 0..160 chars)
+//   - buildingType: string (required, immutable, 1..100 chars)
+//   - elevatorType: string (required, immutable, 1..120 chars)
+//   - floors: int (required, immutable, 1..200)
+//   - capacity: string (required, immutable, 1..80 chars)
+//   - speed: string (required, immutable, 1..40 chars)
+//   - urgency: string (required, immutable, enum: Low|Medium|High|Emergency)
+//   - serviceType: string (required, immutable, 1..100 chars)
+//   - estimatedBudget: string (required, immutable, 1..80 chars)
+//   - message: string (required, immutable, 0..3000 chars)
+//   - status: string (required, 'New' on create, enum on update:
+//       New|Under Review|Quoted|Scheduled|Closed; update requires queries:edit)
+//   - operatorNotes: string (required, 0..300 on create, 0..4000 on update;
+//       update requires queries:edit)
+//   - operatorReply: string (required, '' on create, 0..4000 on update;
+//       update requires queries:reply)
+//
+// Collection: public_tickets/{ticketId}
+// Document ID: ^NYC-[0-9]{5}$ (redacted mirror — strictly NO PII)
+// Visibility: Public single-doc GET by exact ticketId; LIST restricted to queries:view
+// Fields (13 required, strictly no extraneous keys):
+//   - id: string (required, immutable, must equal ticketId)
+//   - timestamp: string (required, immutable, 10..40 chars)
+//   - company: string (required, immutable, 0..160 chars)
+//   - buildingType: string (required, immutable, 1..100 chars)
+//   - elevatorType: string (required, immutable, 1..120 chars)
+//   - serviceType: string (required, immutable, 1..100 chars)
+//   - floors: int (required, immutable, 1..200)
+//   - capacity: string (required, immutable, 1..80 chars)
+//   - speed: string (required, immutable, 1..40 chars)
+//   - urgency: string (required, immutable, enum: Low|Medium|High|Emergency)
+//   - estimatedBudget: string (required, immutable, 1..80 chars)
+//   - status: string (required, 'New' on create, enum on update; requires queries:edit)
+//   - adminReply: string (required, '' on create, 0..4000 on update; requires queries:reply)
+//
+// Collection: admins/{uid}
+// Document ID: Firebase Auth UID
+// Visibility: Owner GET or access:manage; LIST restricted to access:manage
+// Bootstrap: First Super Administrator doc must be created via Firebase Console or Admin SDK.
+// Fields (10 required, strictly NO password field and no extraneous keys):
+//   - id: string (required, immutable, 1..64 chars)
+//   - uid: string (required, immutable, 1..128 chars, must equal doc {uid})
+//   - name: string (required, 1..120 chars)
+//   - email: string (required, immutable, 3..160 chars, valid email pattern)
+//   - username: string (required, immutable, 2..64 chars)
+//   - role: string (required, enum: Super Administrator|Dispatch & Triage Admin|
+//       Fleet Maintenance Engineer|Auditor / Read-Only)
+//   - permissions: list<string> (required, max 8 items, subset of known perm keys)
+//   - station: string (required, 1..120 chars)
+//   - active: bool (required)
+//   - createdAt: string (required, immutable, 10..40 chars)
+//
+// Collection: access_passes/{passId}
+// Document ID: Pass ID (e.g., PASS-9001)
+// Visibility: Strictly access:manage only
+// Fields (9 required, strictly no extraneous keys):
+//   - id: string (required, immutable, 1..64 chars, must equal passId)
+//   - passkey: string (required, immutable, 6..120 chars)
+//   - name: string (required, 1..120 chars)
+//   - role: string (required, valid role enum)
+//   - permissions: list<string> (required, max 8 items, subset of known perm keys)
+//   - createdAt: string (required, immutable, 10..40 chars)
+//   - expiresAt: string (required, 10..40 chars)
+//   - status: string (required, enum: Active|Revoked)
+//   - notes: string (required, 0..500 chars)
+//
+// Collection: fleet/{unitId}
+// Document ID: Unit ID (e.g., FLT-CAT-04)
+// Visibility: telemetry:view read; telemetry:control update; Super Admin create/delete
+// Fields (19 required + 1 optional updatedAt, strictly no extraneous keys):
+//   - id: string (required, immutable, 1..64 chars, must equal unitId)
+//   - building: string (required, immutable, 1..120 chars)
+//   - location: string (required, immutable, 1..120 chars)
+//   - carLabel: string (required, immutable, 1..120 chars)
+//   - status: string (required, enum: TRAVELING|DOORS OPEN|SERVICE HOLD|STANDBY|MAINTENANCE|OFFLINE)
+//   - position: string (required, 1..100 chars)
+//   - floorNum: int (required, -20..maxFloors)
+//   - maxFloors: int (required, immutable, 1..250)
+//   - speed: number (required, 0..25)
+//   - loadKg: number (required, 0..50000)
+//   - loadPct: number (required, 0..150)
+//   - motorTempC: number (required, -20..200)
+//   - vibrationRms: number (required, 0..20)
+//   - regenKwh: number (required, 0..1000000)
+//   - doorCycles: int (required, 0..50000000)
+//   - safetyState: string (required, 0..160 chars)
+//   - alertFlag: string (required, 0..240 chars)
+//   - assignedTech: string (required, 0..120 chars)
+//   - techEta: string (required, 0..40 chars)
+//   - updatedAt: string (10..40 chars) | timestamp (optional)
+//
+// Collection: audit_log/{eventId}
+// Document ID: Audit Event ID (e.g., AUD-8017)
+// Visibility: Active admins read; active admins append-only create; update/delete NEVER allowed
+// Fields (8 required, strictly immutable and no extraneous keys):
+//   - id: string (required, 1..64 chars, must equal eventId)
+//   - timestamp: string (required, 10..40 chars)
+//   - actor: string (required, 1..120 chars)
+//   - actorUid: string (required, must equal request.auth.uid)
+//   - role: string (required, 1..80 chars, must match caller's admin role)
+//   - category: string (required, enum: SECURITY|DISPATCH|TELEMETRY|INQUIRY|SYSTEM)
+//   - action: string (required, 1..500 chars)
+//   - target: string (required, 0..120 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function adminDocPath(uid) {
+      return /databases/$(database)/documents/admins/$(uid);
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(adminDocPath(request.auth.uid))
+        && get(adminDocPath(request.auth.uid)).data.active == true;
+    }
+
+    function adminData() {
+      return get(adminDocPath(request.auth.uid)).data;
+    }
+
+    function isSuperAdmin() {
+      return isAdmin() && adminData().role == 'Super Administrator';
+    }
+
+    function hasPerm(perm) {
+      return isSuperAdmin()
+        || (isAdmin()
+            && adminData().permissions is list
+            && perm in adminData().permissions);
+    }
+
+    function isValidStr(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return isValidStr(email, 3, 160)
+        && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidTicketId(ticketId) {
+      return ticketId.matches('^NYC-[0-9]{5}$');
+    }
+
+    function isValidUrgency(urgency) {
+      return urgency in ['Low', 'Medium', 'High', 'Emergency'];
+    }
+
+    function isValidTicketStatus(status) {
+      return status in ['New', 'Under Review', 'Quoted', 'Scheduled', 'Closed'];
+    }
+
+    function isValidRole(role) {
+      return role in [
+        'Super Administrator',
+        'Dispatch & Triage Admin',
+        'Fleet Maintenance Engineer',
+        'Auditor / Read-Only'
+      ];
+    }
+
+    function isValidPermissionsList(perms) {
+      let allowed = [
+        'queries:view',
+        'queries:edit',
+        'queries:delete',
+        'queries:reply',
+        'telemetry:view',
+        'telemetry:control',
+        'access:manage',
+        'export:csv'
+      ];
+      return perms is list
+        && perms.size() <= 8
+        && perms.hasOnly(allowed);
+    }
+
+    function isValidFleetStatus(status) {
+      return status in [
+        'TRAVELING',
+        'DOORS OPEN',
+        'SERVICE HOLD',
+        'STANDBY',
+        'MAINTENANCE',
+        'OFFLINE'
+      ];
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidInquiry(ticketId, data) {
+      let keys = [
+        'id', 'timestamp', 'customerName', 'email', 'phone', 'company',
+        'buildingType', 'elevatorType', 'floors', 'capacity', 'speed',
+        'urgency', 'serviceType', 'estimatedBudget', 'message',
+        'status', 'operatorNotes', 'operatorReply'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && data.id is string && data.id == ticketId
+        && isValidStr(data.timestamp, 10, 40)
+        && isValidStr(data.customerName, 1, 120)
+        && isValidEmail(data.email)
+        && isValidStr(data.phone, 0, 40)
+        && isValidStr(data.company, 0, 160)
+        && isValidStr(data.buildingType, 1, 100)
+        && isValidStr(data.elevatorType, 1, 120)
+        && data.floors is int && data.floors >= 1 && data.floors <= 200
+        && isValidStr(data.capacity, 1, 80)
+        && isValidStr(data.speed, 1, 40)
+        && isValidUrgency(data.urgency)
+        && isValidStr(data.serviceType, 1, 100)
+        && isValidStr(data.estimatedBudget, 1, 80)
+        && isValidStr(data.message, 0, 3000)
+        && isValidTicketStatus(data.status)
+        && isValidStr(data.operatorNotes, 0, 4000)
+        && isValidStr(data.operatorReply, 0, 4000);
+    }
+
+    function isValidPublicTicket(ticketId, data) {
+      let keys = [
+        'id', 'timestamp', 'company', 'buildingType', 'elevatorType',
+        'serviceType', 'floors', 'capacity', 'speed', 'urgency',
+        'estimatedBudget', 'status', 'adminReply'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && data.id is string && data.id == ticketId
+        && isValidStr(data.timestamp, 10, 40)
+        && isValidStr(data.company, 0, 160)
+        && isValidStr(data.buildingType, 1, 100)
+        && isValidStr(data.elevatorType, 1, 120)
+        && isValidStr(data.serviceType, 1, 100)
+        && data.floors is int && data.floors >= 1 && data.floors <= 200
+        && isValidStr(data.capacity, 1, 80)
+        && isValidStr(data.speed, 1, 40)
+        && isValidUrgency(data.urgency)
+        && isValidStr(data.estimatedBudget, 1, 80)
+        && isValidTicketStatus(data.status)
+        && isValidStr(data.adminReply, 0, 4000);
+    }
+
+    function isValidAdmin(uid, data) {
+      let keys = [
+        'id', 'uid', 'name', 'email', 'username',
+        'role', 'permissions', 'station', 'active', 'createdAt'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidStr(data.id, 1, 64)
+        && isValidStr(data.uid, 1, 128) && data.uid == uid
+        && isValidStr(data.name, 1, 120)
+        && isValidEmail(data.email)
+        && isValidStr(data.username, 2, 64)
+        && isValidRole(data.role)
+        && isValidPermissionsList(data.permissions)
+        && isValidStr(data.station, 1, 120)
+        && data.active is bool
+        && isValidStr(data.createdAt, 10, 40);
+    }
+
+    function isValidAccessPass(passId, data) {
+      let keys = [
+        'id', 'passkey', 'name', 'role', 'permissions',
+        'createdAt', 'expiresAt', 'status', 'notes'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidStr(data.id, 1, 64) && data.id == passId
+        && isValidStr(data.passkey, 6, 120)
+        && isValidStr(data.name, 1, 120)
+        && isValidRole(data.role)
+        && isValidPermissionsList(data.permissions)
+        && isValidStr(data.createdAt, 10, 40)
+        && isValidStr(data.expiresAt, 10, 40)
+        && data.status in ['Active', 'Revoked']
+        && isValidStr(data.notes, 0, 500);
+    }
+
+    function isValidFleetUnit(unitId, data) {
+      let requiredKeys = [
+        'id', 'building', 'location', 'carLabel', 'status', 'position',
+        'floorNum', 'maxFloors', 'speed', 'loadKg', 'loadPct',
+        'motorTempC', 'vibrationRms', 'regenKwh', 'doorCycles',
+        'safetyState', 'alertFlag', 'assignedTech', 'techEta'
+      ];
+      let allowedKeys = [
+        'id', 'building', 'location', 'carLabel', 'status', 'position',
+        'floorNum', 'maxFloors', 'speed', 'loadKg', 'loadPct',
+        'motorTempC', 'vibrationRms', 'regenKwh', 'doorCycles',
+        'safetyState', 'alertFlag', 'assignedTech', 'techEta', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidStr(data.id, 1, 64) && data.id == unitId
+        && isValidStr(data.building, 1, 120)
+        && isValidStr(data.location, 1, 120)
+        && isValidStr(data.carLabel, 1, 120)
+        && isValidFleetStatus(data.status)
+        && isValidStr(data.position, 1, 100)
+        && data.maxFloors is int && data.maxFloors >= 1 && data.maxFloors <= 250
+        && data.floorNum is int && data.floorNum >= -20 && data.floorNum <= data.maxFloors
+        && data.speed is number && data.speed >= 0 && data.speed <= 25
+        && data.loadKg is number && data.loadKg >= 0 && data.loadKg <= 50000
+        && data.loadPct is number && data.loadPct >= 0 && data.loadPct <= 150
+        && data.motorTempC is number && data.motorTempC >= -20 && data.motorTempC <= 200
+        && data.vibrationRms is number && data.vibrationRms >= 0 && data.vibrationRms <= 20
+        && data.regenKwh is number && data.regenKwh >= 0 && data.regenKwh <= 1000000
+        && data.doorCycles is int && data.doorCycles >= 0 && data.doorCycles <= 50000000
+        && isValidStr(data.safetyState, 0, 160)
+        && isValidStr(data.alertFlag, 0, 240)
+        && isValidStr(data.assignedTech, 0, 120)
+        && isValidStr(data.techEta, 0, 40)
+        && (!('updatedAt' in data)
+            || isValidStr(data.updatedAt, 10, 40)
+            || data.updatedAt is timestamp);
+    }
+
+    function isValidAuditEvent(eventId, data) {
+      let keys = [
+        'id', 'timestamp', 'actor', 'actorUid',
+        'role', 'category', 'action', 'target'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidStr(data.id, 1, 64) && data.id == eventId
+        && isValidStr(data.timestamp, 10, 40)
+        && isValidStr(data.actor, 1, 120)
+        && data.actorUid is string && data.actorUid == request.auth.uid
+        && isValidStr(data.role, 1, 80) && data.role == adminData().role
+        && data.category in ['SECURITY', 'DISPATCH', 'TELEMETRY', 'INQUIRY', 'SYSTEM']
+        && isValidStr(data.action, 1, 500)
+        && isValidStr(data.target, 0, 120);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Full private customer inquiries & quotes (contains PII)
+    match /inquiries/{ticketId} {
+      allow get, list: if hasPerm('queries:view');
+
+      allow create: if isValidTicketId(ticketId)
+        && isValidInquiry(ticketId, request.resource.data)
+        && request.resource.data.status == 'New'
+        && request.resource.data.operatorReply == ''
+        && request.resource.data.operatorNotes.size() <= 300;
+
+      allow update: if (hasPerm('queries:edit') || hasPerm('queries:reply'))
+        && isValidInquiry(ticketId, request.resource.data)
+        && changedKeys().hasOnly(['status', 'operatorNotes', 'operatorReply'])
+        && (!changedKeys().hasAny(['status', 'operatorNotes']) || hasPerm('queries:edit'))
+        && (!changedKeys().hasAny(['operatorReply']) || hasPerm('queries:reply'));
+
+      allow delete: if hasPerm('queries:delete');
+    }
+
+    // Redacted public ticket tracker mirror (strictly NO PII, NO public list)
+    match /public_tickets/{ticketId} {
+      allow get: if true;
+      allow list: if hasPerm('queries:view');
+
+      allow create: if isValidTicketId(ticketId)
+        && isValidPublicTicket(ticketId, request.resource.data)
+        && request.resource.data.status == 'New'
+        && request.resource.data.adminReply == '';
+
+      allow update: if (hasPerm('queries:edit') || hasPerm('queries:reply'))
+        && isValidPublicTicket(ticketId, request.resource.data)
+        && changedKeys().hasOnly(['status', 'adminReply'])
+        && (!changedKeys().hasAny(['status']) || hasPerm('queries:edit'))
+        && (!changedKeys().hasAny(['adminReply']) || hasPerm('queries:reply'));
+
+      allow delete: if hasPerm('queries:delete');
+    }
+
+    // RBAC admin profiles (never store passwords)
+    match /admins/{uid} {
+      allow get: if (isSignedIn() && request.auth.uid == uid) || hasPerm('access:manage');
+      allow list: if hasPerm('access:manage');
+
+      allow create: if hasPerm('access:manage')
+        && isValidAdmin(uid, request.resource.data)
+        && (isSuperAdmin() || request.resource.data.role != 'Super Administrator');
+
+      allow update: if hasPerm('access:manage')
+        && isValidAdmin(uid, request.resource.data)
+        && changedKeys().hasOnly(['name', 'role', 'permissions', 'station', 'active'])
+        && (
+          isSuperAdmin()
+          || (
+            resource.data.role != 'Super Administrator'
+            && request.resource.data.role != 'Super Administrator'
+            && (request.auth.uid != uid
+                || !changedKeys().hasAny(['role', 'permissions', 'active']))
+          )
+        )
+        && !(request.auth.uid == uid && request.resource.data.active == false)
+        && !(request.auth.uid == uid
+             && resource.data.role == 'Super Administrator'
+             && request.resource.data.role != 'Super Administrator');
+
+      allow delete: if isSuperAdmin() && request.auth.uid != uid;
+    }
+
+    // Delegation pass metadata records
+    match /access_passes/{passId} {
+      allow read: if hasPerm('access:manage');
+
+      allow create: if hasPerm('access:manage')
+        && isValidAccessPass(passId, request.resource.data)
+        && (isSuperAdmin() || request.resource.data.role != 'Super Administrator');
+
+      allow update: if hasPerm('access:manage')
+        && isValidAccessPass(passId, request.resource.data)
+        && changedKeys().hasOnly(['name', 'role', 'permissions', 'expiresAt', 'status', 'notes'])
+        && (
+          isSuperAdmin()
+          || (
+            resource.data.role != 'Super Administrator'
+            && request.resource.data.role != 'Super Administrator'
+          )
+        );
+
+      allow delete: if hasPerm('access:manage')
+        && (isSuperAdmin() || resource.data.role != 'Super Administrator');
+    }
+
+    // Monitored elevator fleet telemetry units
+    match /fleet/{unitId} {
+      allow read: if hasPerm('telemetry:view');
+
+      allow create: if isSuperAdmin()
+        && isValidFleetUnit(unitId, request.resource.data);
+
+      allow update: if hasPerm('telemetry:control')
+        && isValidFleetUnit(unitId, request.resource.data)
+        && changedKeys().hasOnly([
+          'status', 'position', 'floorNum', 'speed', 'loadKg', 'loadPct',
+          'motorTempC', 'vibrationRms', 'regenKwh', 'doorCycles',
+          'safetyState', 'alertFlag', 'assignedTech', 'techEta', 'updatedAt'
+        ]);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // Immutable append-only security & dispatch audit ledger
+    match /audit_log/{eventId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidAuditEvent(eventId, request.resource.data);
+
+      allow update, delete: if false;
+    }
+
+    // Default deny catch-all for all undeclared collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
