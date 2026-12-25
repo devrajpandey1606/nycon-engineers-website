@@ -9,6 +9,14 @@ A vibrant, responsive, full-stack web platform for **Nycon Engineers**, designed
 
 ---
 
+## Live Links (GitHub Pages)
+
+- **Public Website:** https://devrajpandey1606.github.io/nycon-engineers-website/
+- **Admin Command Matrix:** https://devrajpandey1606.github.io/nycon-engineers-website/admin.html
+- **Access & Permissions Manager:** https://devrajpandey1606.github.io/nycon-engineers-website/access.html
+
+---
+
 ## Pages
 
 - `index.html` — Hero, compliance strip, model showcases, interactive Shaft Telemetry Simulator, engineering pillars.
@@ -30,11 +38,14 @@ A vibrant, responsive, full-stack web platform for **Nycon Engineers**, designed
 
 ---
 
-## Running Locally
+## Running Locally (Optional)
 
 ```powershell
 $env:NYCON_ADMIN_PASSWORD = "YourStrongLocalPassword"
 .\start-server.bat
 ```
 
-Open `http://127.0.0.1:5050/` (public site) or `http://127.0.0.1:5050/admin.html` (admin portal).
+Live GitHub Pages host:
+- **Public Website:** https://devrajpandey1606.github.io/nycon-engineers-website/
+- **Admin Portal:** https://devrajpandey1606.github.io/nycon-engineers-website/admin.html
+- **Access Manager:** https://devrajpandey1606.github.io/nycon-engineers-website/access.html
