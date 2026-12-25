@@ -1,0 +1,32 @@
+# =========================================================================
+# NYCON ENGINEERS - APACHE CONFIGURATION (INFINITYFREE / HTDOCS)
+# Domain: nyconengineers.my-board.org
+# =========================================================================
+
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# Route API requests to PHP REST backend
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^api/(.*)$ api.php?endpoint=$1 [QSA,L]
+
+# Route clean page URLs without .html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.*)$ $1.html [L]
+
+</IfModule>
+
+# Security: Deny direct web browsing of the data folder
+<Files "queries.json">
+    Order Allow,Deny
+    Allow from all
+</Files>
+
+# Ensure UTF-8 Encoding
+AddDefaultCharset UTF-8

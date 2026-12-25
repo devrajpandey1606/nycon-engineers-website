@@ -1,0 +1,422 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Quote Studio &amp; Spec Estimator | Nycon Engineers</title>
+  <meta name="description" content="Configure your custom Nycon Engineers elevator system with real-time itemized pricing, shaft height, travel speed, ReGen ROI calculation, and printable PDF spec sheet.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307111f'/%3E%3Cpath d='M32 10L50 20v24L32 54 14 44V20z' fill='none' stroke='%230ea5e9' stroke-width='4'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='20' fill='%23e0f2fe'%3ENE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Nycon Engineers Home">
+        <img src="assets/nycon-logo.jpg" alt="Nycon Engineers Logo" class="brand-logo-img">
+        <div class="brand-text">
+          <span class="brand-title">NYCON ENGINEERS</span>
+          <span class="brand-sub">Service Before Self</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="models.html" class="nav-link">Elevator Models</a></li>
+          <li><a href="services.html" class="nav-link">Services &amp; IoT</a></li>
+          <li><a href="about.html" class="nav-link">Engineering &amp; Safety</a></li>
+          <li><a href="contact.html" class="nav-link">Contact Support Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="models.html" class="btn btn-outline btn-sm">Compare All Models</a>
+        <button type="button" class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <a href="index.html" class="mobile-nav-link"><span>Home</span><span>&rarr;</span></a>
+    <a href="models.html" class="mobile-nav-link"><span>Elevator Models</span><span>&rarr;</span></a>
+    <a href="services.html" class="mobile-nav-link"><span>Services &amp; IoT</span><span>&rarr;</span></a>
+    <a href="about.html" class="mobile-nav-link"><span>Engineering &amp; Safety</span><span>&rarr;</span></a>
+    <a href="contact.html" class="mobile-nav-link"><span>Contact Support Team</span><span>&rarr;</span></a>
+  </div>
+
+  <main>
+    <!-- Print Header (only visible in PDF print output) -->
+    <div class="container print-only-header">
+      <div>
+        <strong style="font-size:1.25rem;color:#0a1628;">NYCON ENGINEERS</strong>
+        <div style="font-size:0.75rem;color:#0284c7;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">Preliminary Engineering Specification &amp; Estimate • Service Before Self</div>
+      </div>
+      <div style="font-family:monospace;font-size:0.8rem;color:#475569;" id="printDateStamp">Generated 2026</div>
+    </div>
+
+    <section class="page-hero" style="padding-bottom:2rem;">
+      <div class="container page-hero-inner">
+        <span class="eyebrow"><span class="pulse-dot ocean"></span><span>Interactive Engineering Studio</span></span>
+        <h1 class="page-hero-title">Configure Your Custom <span class="gradient-text">Vertical Mobility System</span></h1>
+        <p class="page-hero-sub">Select a lift series, adjust shaft rise, material finishes, and drive kinematics for an instant itemized forecast, ReGen energy estimate, and printable engineering sheet.</p>
+
+        <div class="quote-steps-bar no-print">
+          <span class="quote-step-chip active" id="stepChip1">01 &bull; System Spec</span>
+          <span style="color:#cbd5e1;">/</span>
+          <span class="quote-step-chip" id="stepChip2">02 &bull; Project Dispatch</span>
+          <span style="color:#cbd5e1;">/</span>
+          <span class="quote-step-chip" id="stepChip3">03 &bull; Live Ticket</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" style="margin-bottom:5rem;">
+
+      <!-- Confirmation State (shown after successful submission) -->
+      <div id="quoteSuccessMessage" class="configurator-card" style="display:none;max-width:780px;margin:0 auto;text-align:center;padding:3rem 2rem;box-shadow:var(--shadow-lg);">
+        <div style="width:68px;height:68px;border-radius:50%;background:var(--brand-emerald-soft);color:var(--brand-emerald);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;box-shadow:0 0 0 8px rgba(5,150,105,0.08);">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="badge-vibrant badge-emerald" style="margin-bottom:0.85rem;">Transmitted to Nycon Admin Desk</span>
+        <h2 style="font-size:clamp(1.6rem, 3vw, 2.2rem);margin-bottom:0.6rem;">Engineering Inquiry Logged</h2>
+        <p style="max-width:520px;margin:0 auto 1.5rem;font-size:0.96rem;">Your specifications are queued in our dispatch matrix. Use your reference ID below to track status and read official Admin replies anytime.</p>
+
+        <div style="background:var(--bg-canvas);border:var(--border-accent);border-radius:16px;padding:1.25rem 1.75rem;display:inline-flex;flex-direction:column;align-items:center;gap:0.5rem;margin-bottom:1.5rem;">
+          <span style="font-size:0.68rem;font-weight:700;letter-spacing:0.1em;color:var(--ink-muted);text-transform:uppercase;">Official Tracking Reference ID</span>
+          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;justify-content:center;">
+            <span id="ticketTrackingId" class="mono" style="font-size:1.75rem;font-weight:700;color:var(--brand-primary);letter-spacing:0.04em;">NYC-90000</span>
+            <button type="button" id="copyTicketBtn" class="btn btn-outline btn-sm">Copy ID</button>
+          </div>
+        </div>
+
+        <div id="submittedSpecSummary" style="max-width:540px;margin:0 auto 1.75rem;background:#f8fafd;border:var(--border-hairline);border-radius:12px;padding:1rem;text-align:left;font-size:0.84rem;display:grid;grid-template-columns:1fr 1fr;gap:0.55rem 1rem;"></div>
+
+        <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+          <a id="trackTicketLink" href="contact.html" class="btn btn-primary btn-lg">Track Ticket Live &rarr;</a>
+          <button type="button" id="configureAnotherBtn" class="btn btn-outline btn-lg">Configure Another Lift</button>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Split Studio -->
+      <form id="elevatorQuoteForm" class="configurator-layout">
+
+        <!-- LEFT: Configuration & Project Form -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+          <!-- Step 1: System Specification -->
+          <div class="configurator-card">
+            <div class="config-step-header">
+              <span class="step-badge">01</span>
+              <div>
+                <h2 style="font-size:1.2rem;">Elevator Model &amp; Shaft Architecture</h2>
+                <p style="font-size:0.84rem;color:var(--ink-muted);">All pricing, dimensions, and energy projections recalculate live.</p>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.25rem;">
+              <label class="form-label" for="cfgModel">Choose Elevator Series</label>
+              <div class="model-picker-grid no-print" id="modelPickerGrid">
+                <button type="button" class="model-pick-tile active" data-model="Nycon Ocean-X Gearless (Commercial High-Rise)">
+                  <span class="model-pick-name">Ocean-X</span>
+                  <span class="model-pick-meta">Up to 7.0 m/s • Tower</span>
+                </button>
+                <button type="button" class="model-pick-tile" data-model="Nycon Riviera Panoramic Glass (Hospitality &amp; Luxury)">
+                  <span class="model-pick-name">Riviera Glass</span>
+                  <span class="model-pick-meta">360&deg; Curved • Resort</span>
+                </button>
+                <button type="button" class="model-pick-tile" data-model="Nycon Breeza Home Capsule (Residential Villa)">
+                  <span class="model-pick-name">Breeza Home</span>
+                  <span class="model-pick-meta">Pitless • Villa</span>
+                </button>
+                <button type="button" class="model-pick-tile" data-model="Nycon Titan-Freight (Industrial Heavy Load)">
+                  <span class="model-pick-name">Titan-Freight</span>
+                  <span class="model-pick-meta">5,000 kg • Cargo</span>
+                </button>
+                <button type="button" class="model-pick-tile" data-model="Nycon Medix-Care (Hospital / Medical)">
+                  <span class="model-pick-name">Medix-Care</span>
+                  <span class="model-pick-meta">ICU Bed • UV-C</span>
+                </button>
+              </div>
+              <select id="cfgModel" class="form-control" required style="margin-top:0.25rem;">
+                <option value="Nycon Ocean-X Gearless (Commercial High-Rise)" selected>Nycon Ocean-X Gearless (Commercial High-Rise)</option>
+                <option value="Nycon Riviera Panoramic Glass (Hospitality &amp; Luxury)">Nycon Riviera Panoramic Glass (Hospitality &amp; Luxury)</option>
+                <option value="Nycon Breeza Home Capsule (Residential Villa)">Nycon Breeza Home Capsule (Residential Villa)</option>
+                <option value="Nycon Titan-Freight (Industrial Heavy Load)">Nycon Titan-Freight (Industrial Heavy Load)</option>
+                <option value="Nycon Medix-Care (Hospital / Medical)">Nycon Medix-Care (Hospital / Medical)</option>
+              </select>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="cfgService">Service Scope</label>
+                <select id="cfgService" class="form-control" required>
+                  <option value="New Building Installation" selected>New Building Installation</option>
+                  <option value="Complete Shaft Modernization">Complete Shaft Modernization</option>
+                  <option value="Controller &amp; Drive Retrofit">Controller &amp; Drive Retrofit</option>
+                  <option value="24/7 Predictive Maintenance Plan">24/7 Predictive Maintenance Plan</option>
+                  <option value="Bespoke Architectural Cab Renovation">Bespoke Architectural Cab Renovation</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfgCapacity">Passenger Capacity / Duty Load</label>
+                <select id="cfgCapacity" class="form-control" required>
+                  <option value="8 Passengers (630 kg)">8 Passengers (630 kg) — Standard</option>
+                  <option value="13 Passengers (1,000 kg)" selected>13 Passengers (1,000 kg) — Commercial</option>
+                  <option value="21 Passengers (1,600 kg)">21 Passengers (1,600 kg) — High Traffic</option>
+                  <option value="33 Passengers (2,500 kg)">33 Passengers (2,500 kg) — Tower Shuttle</option>
+                  <option value="Heavy Freight (5,000 kg)">Heavy Freight (5,000 kg) — Industrial</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width" style="background:var(--bg-canvas);padding:1.1rem 1.25rem;border-radius:14px;border:var(--border-hairline);">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
+                  <label class="form-label" for="cfgFloors" style="margin:0;">Total Stops / Building Floors</label>
+                  <div style="display:flex;align-items:baseline;gap:0.65rem;">
+                    <span id="cfgShaftHeight" class="mono" style="font-size:0.78rem;color:var(--ink-muted);">&approx; 51.8 m rise</span>
+                    <span id="cfgFloorsDisplay" class="mono" style="font-size:1.1rem;font-weight:700;color:var(--brand-primary);">14 Floors</span>
+                  </div>
+                </div>
+                <input type="range" id="cfgFloors" class="range-modern" min="2" max="100" value="14">
+                <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.68rem;color:var(--ink-faint);margin-top:0.4rem;">
+                  <span>2F Villa</span><span>25F Mid-Rise</span><span>50F Tower</span><span>75F High-Rise</span><span>100F Supertall</span>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label" for="cfgFinish">Cabin Interior Finish</label>
+                <div class="swatch-grid no-print" id="finishSwatches">
+                  <button type="button" class="swatch-pill active" data-finish="Marine Brushed Titanium &amp; LED" title="Marine Brushed Titanium &amp; LED">
+                    <span class="swatch-dot" style="background:linear-gradient(135deg,#cbd5e1,#64748b);"></span>
+                    <span>Titanium</span>
+                  </button>
+                  <button type="button" class="swatch-pill" data-finish="Curved Panoramic Laminated Glass" title="Curved Panoramic Laminated Glass (360°)">
+                    <span class="swatch-dot" style="background:linear-gradient(135deg,#bae6fd,#0ea5e9);"></span>
+                    <span>Curved Glass</span>
+                  </button>
+                  <button type="button" class="swatch-pill" data-finish="Coastal Sandstone &amp; Polished Brass" title="Coastal Sandstone &amp; Polished Brass">
+                    <span class="swatch-dot" style="background:linear-gradient(135deg,#fde68a,#b45309);"></span>
+                    <span>Sandstone</span>
+                  </button>
+                  <button type="button" class="swatch-pill" data-finish="Antimicrobial Medical Grade Clean" title="Antimicrobial Medical Grade Clean + UV-C">
+                    <span class="swatch-dot" style="background:linear-gradient(135deg,#a7f3d0,#059669);"></span>
+                    <span>Medical UV-C</span>
+                  </button>
+                  <button type="button" class="swatch-pill" data-finish="Heavy Reinforced Diamond Steel" title="Heavy Reinforced Diamond Steel">
+                    <span class="swatch-dot" style="background:linear-gradient(135deg,#94a3b8,#334155);"></span>
+                    <span>Diamond Steel</span>
+                  </button>
+                </div>
+                <select id="cfgFinish" class="form-control" style="margin-top:0.45rem;">
+                  <option value="Marine Brushed Titanium &amp; LED" selected>Marine Brushed Titanium &amp; Ambient LED</option>
+                  <option value="Curved Panoramic Laminated Glass">Curved Panoramic Laminated Glass (360&deg;)</option>
+                  <option value="Coastal Sandstone &amp; Polished Brass">Coastal Sandstone &amp; Polished Brass Luxury</option>
+                  <option value="Antimicrobial Medical Grade Clean">Antimicrobial Medical Grade Clean + UV-C</option>
+                  <option value="Heavy Reinforced Diamond Steel">Heavy Reinforced Diamond Tread Steel</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label" for="cfgDrive">Drive Kinematics &amp; Control System</label>
+                <select id="cfgDrive" class="form-control">
+                  <option value="Gearless PMSM Regenerative (Standard)" selected>Gearless PMSM Regenerative (Up to 40% Power Recovery)</option>
+                  <option value="AI Neuro-Dispatch Destination Controller">AI Destination-Dispatch Controller (Peak Traffic)</option>
+                  <option value="Ultra-Quiet MagLev Guide Roller Bearings">Ultra-Quiet MagLev Roller Guide Package</option>
+                  <option value="Heavy High-Torque Hydraulic System">Heavy High-Torque Hydraulic System</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Project & Contact -->
+          <div class="configurator-card">
+            <div class="config-step-header">
+              <span class="step-badge">02</span>
+              <div>
+                <h2 style="font-size:1.2rem;">Project Specifications &amp; Admin Dispatch</h2>
+                <p style="font-size:0.84rem;color:var(--ink-muted);">Receive a formal CAD-backed proposal and live tracking ticket.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="clientName">Full Name / Contact Person *</label>
+                <input type="text" id="clientName" class="form-control" placeholder="e.g. Jordan Vance" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="clientCompany">Company / Organization</label>
+                <input type="text" id="clientCompany" class="form-control" placeholder="e.g. Coastal Palm Towers">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="clientEmail">Email Address *</label>
+                <input type="email" id="clientEmail" class="form-control" placeholder="jordan@coastalpalms.com" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="clientPhone">Direct Phone Number *</label>
+                <input type="tel" id="clientPhone" class="form-control" placeholder="+1 (555) 234-5678" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cfgBuildingType">Building Classification</label>
+                <select id="cfgBuildingType" class="form-control">
+                  <option value="Commercial High-Rise" selected>Commercial High-Rise / Office Tower</option>
+                  <option value="Luxury Residential Condominium">Luxury Residential Condominium</option>
+                  <option value="Private Villa / Estate">Private Villa / Luxury Estate</option>
+                  <option value="Hospitality / Resort / Hotel">Hospitality / Resort / Hotel</option>
+                  <option value="Hospital / Medical Facility">Hospital / Medical Facility</option>
+                  <option value="Industrial Logistics / Warehouse">Industrial Logistics / Warehouse</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cfgUrgency">Timeline / Urgency</label>
+                <select id="cfgUrgency" class="form-control">
+                  <option value="Medium" selected>Standard Planning (3 – 6 Months)</option>
+                  <option value="High">Priority Tender / Imminent Build</option>
+                  <option value="Emergency">Urgent Modernization / Outage</option>
+                  <option value="Low">Feasibility Study / Future Roadmap</option>
+                </select>
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label" for="clientMessage">Hoistway Dimensions, Pit Clearance &amp; Architectural Notes</label>
+                <textarea id="clientMessage" class="form-control" placeholder="Optional: specify shaft width/depth, overhead clearance, existing brand for retrofit, or custom door finish requests..."></textarea>
+              </div>
+            </div>
+
+            <div class="no-print" style="margin-top:1.5rem;padding-top:1.25rem;border-top:var(--border-hairline);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--ink-muted);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Transmitted directly to Nycon Admin Dispatch Desk</span>
+              </div>
+              <button type="submit" id="submitQuoteBtn" class="btn btn-primary btn-lg" style="min-width:250px;">
+                <span>Submit Official Inquiry</span>
+                <svg class="arrow-nudge" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Sticky Live Engineering Estimate & Visual Preview -->
+        <aside class="estimate-sidebar">
+          <div class="estimate-card">
+            <div class="estimate-photo-preview">
+              <img id="estModelPhoto" src="assets/model-ocean-x.jpg" alt="Selected Nycon elevator model preview">
+              <div class="estimate-photo-tag">
+                <span id="estModelBadge">Nycon Ocean-X</span>
+                <span id="estPitBadge" class="mono" style="color:#7dd3fc;">Pit: 1,600 mm</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="estimate-label">Preliminary Turnkey Estimate</div>
+              <div class="price-estimate-text" id="estPriceRange">
+                <span id="estPriceMin">$172,400</span> &ndash; <span id="estPriceMax">$252,490</span>
+              </div>
+              <div style="font-size:0.74rem;color:#94a3b8;margin-top:0.25rem;">Indicative USD budget excl. local civil shaft works &amp; tax.</div>
+            </div>
+
+            <div class="estimate-metrics">
+              <div class="estimate-mini">
+                <span class="estimate-mini-label">Rated Speed</span>
+                <span class="estimate-mini-val" id="estSpeed">4.5 m/s</span>
+              </div>
+              <div class="estimate-mini">
+                <span class="estimate-mini-label">G &rarr; Top Time</span>
+                <span class="estimate-mini-val" id="estTravelTime">16 sec</span>
+              </div>
+              <div class="estimate-mini">
+                <span class="estimate-mini-label">Est. ReGen Savings</span>
+                <span class="estimate-mini-val" id="estEnergySave">$2,480/yr</span>
+              </div>
+              <div class="estimate-mini">
+                <span class="estimate-mini-label">Lead Time</span>
+                <span class="estimate-mini-val" id="estLeadTime">12–14 wks</span>
+              </div>
+            </div>
+
+            <div class="estimate-breakdown">
+              <div class="estimate-breakdown-row"><span>Base Traction &amp; Car</span><strong id="brkBase">$115,000</strong></div>
+              <div class="estimate-breakdown-row"><span>Shaft Rise &amp; Rails (<span id="brkFloors">14</span>F)</span><strong id="brkShaft">$57,400</strong></div>
+              <div class="estimate-breakdown-row"><span>Finish &amp; Capacity Adj.</span><strong id="brkFinish">$0</strong></div>
+              <div class="estimate-breakdown-row"><span>Drive &amp; Dispatch Pkg</span><strong id="brkDrive">$0</strong></div>
+            </div>
+
+            <div class="estimate-summary-rows">
+              <div class="estimate-row"><span>Service Scope</span><span id="sumService">New Installation</span></div>
+              <div class="estimate-row"><span>Cabin Finish</span><span id="sumFinish">Marine Titanium</span></div>
+              <div class="estimate-row"><span>Shaft Rise</span><span id="sumRise">51.8 m</span></div>
+            </div>
+
+            <div class="no-print" style="display:flex;flex-direction:column;gap:0.55rem;">
+              <button type="button" id="printSpecBtn" class="btn btn-banner-ghost" style="width:100%;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>Print / Save Spec Sheet PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="estimate-assurance">
+            <div style="display:flex;align-items:center;gap:0.5rem;font-weight:800;font-size:0.86rem;color:var(--ink-primary);">
+              <span class="pulse-dot"></span>
+              <span>Already submitted a quote?</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--ink-muted);">Check live status, assigned engineer status, and official Admin replies using your <span class="mono" style="color:var(--brand-primary);font-weight:700;">NYC-XXXXX</span> ID.</p>
+            <a href="contact.html" class="btn btn-outline btn-sm" style="width:100%;">Open Live Ticket Tracker &rarr;</a>
+          </div>
+        </aside>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <a href="index.html" class="brand-logo">
+          <img src="assets/nycon-logo.jpg" alt="Nycon Engineers Logo" class="brand-logo-img" style="width:40px;height:40px;">
+          <div class="brand-text">
+            <span class="brand-title" style="color:#ffffff;">NYCON ENGINEERS</span>
+            <span class="brand-sub" style="color:#7dd3fc;">Service Before Self</span>
+          </div>
+        </a>
+        <p style="font-size:0.88rem;color:#94a3b8;">Precision elevator engineering, gearless propulsion, and 24/7 cloud telemetry.</p>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-title">Elevator Fleet</h4>
+        <ul class="footer-links">
+          <li><a href="models.html" class="footer-link">Nycon Ocean-X</a></li>
+          <li><a href="models.html" class="footer-link">Nycon Riviera Panoramic</a></li>
+          <li><a href="models.html" class="footer-link">Nycon Breeza Home</a></li>
+          <li><a href="models.html" class="footer-link">Nycon Titan-Freight</a></li>
+          <li><a href="models.html" class="footer-link">Nycon Medix-Care</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-title">Capabilities</h4>
+        <ul class="footer-links">
+          <li><a href="services.html" class="footer-link">Predictive Maintenance</a></li>
+          <li><a href="services.html" class="footer-link">Full Shaft Modernization</a></li>
+          <li><a href="services.html" class="footer-link">Architectural Cab Interiors</a></li>
+          <li><a href="services.html" class="footer-link">Emergency Field Dispatch</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-title">Company</h4>
+        <ul class="footer-links">
+          <li><a href="quote.html" class="footer-link">Interactive Quote Studio</a></li>
+          <li><a href="about.html" class="footer-link">Engineering &amp; Safety Labs</a></li>
+          <li><a href="contact.html" class="footer-link">Contact Support Team</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <div>&copy; 2026 Nycon Engineers. All rights reserved. &bull; Service Before Self <span class="secret-operator-trigger" title="Restricted Admin Terminal" aria-hidden="true"></span></div>
+      <div>Admin Shortcut: <kbd class="shortcut-kbd">Ctrl</kbd> + <kbd class="shortcut-kbd">Shift</kbd> + <kbd class="shortcut-kbd">A</kbd></div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/quote.js"></script>
+</body>
+</html>

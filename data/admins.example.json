@@ -1,0 +1,21 @@
+[
+  {
+    "id": "ADM-001",
+    "name": "Nycon Master Administrator",
+    "username": "admin",
+    "password": "CHANGE_ME_STRONG_PASSWORD",
+    "role": "Super Administrator",
+    "permissions": [
+      "queries:view",
+      "queries:edit",
+      "queries:delete",
+      "queries:reply",
+      "telemetry:view",
+      "telemetry:control",
+      "access:manage",
+      "export:csv"
+    ],
+    "station": "Nycon Central Core Matrix",
+    "createdAt": "2026-11-14T00:00:00Z"
+  }
+]

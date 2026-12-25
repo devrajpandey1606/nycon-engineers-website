@@ -1,0 +1,19 @@
+[
+  {
+    "id": "PASS-EXAMPLE",
+    "passkey": "REPLACE-WITH-GENERATED-KEY",
+    "name": "Sample Delegated Pass",
+    "role": "Dispatch & Triage Admin",
+    "permissions": [
+      "queries:view",
+      "queries:edit",
+      "queries:reply",
+      "telemetry:view",
+      "export:csv"
+    ],
+    "createdAt": "2026-11-14T00:00:00Z",
+    "expiresAt": "2027-06-14T00:00:00Z",
+    "status": "Active",
+    "notes": "Copy this file to data/access_passes.json only for local/PHP mode."
+  }
+]

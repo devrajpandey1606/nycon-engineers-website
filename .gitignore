@@ -1,0 +1,26 @@
+# Local packaging & deployment artifacts
+nyconengineers-upload.zip
+deploy_infinityfree/
+build-zip.ps1
+*.tmp
+*.bak
+
+# Local credentials & passkeys (never commit plaintext secrets to public repos)
+data/admins.json
+data/access_passes.json
+.env
+.env.*
+*-service-account*.json
+
+# Node / Firebase CLI cache
+node_modules/
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

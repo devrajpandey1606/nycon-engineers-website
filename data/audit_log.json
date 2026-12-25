@@ -1,0 +1,74 @@
+﻿[
+    {
+        "id":  "AUD-8017",
+        "timestamp":  "2026-12-25T04:46:33.3822456Z",
+        "actor":  "Sarah Chen - Chief Dispatcher",
+        "role":  "Dispatch \u0026 Triage Admin",
+        "category":  "DISPATCH",
+        "action":  "Updated ticket NYC-90412 status to \u0027Under Review\u0027",
+        "target":  "NYC-90412"
+    },
+    {
+        "id":  "AUD-9235",
+        "timestamp":  "2026-12-25T04:46:24.0375912Z",
+        "actor":  "Sarah Chen - Chief Dispatcher",
+        "role":  "Dispatch \u0026 Triage Admin",
+        "category":  "DISPATCH",
+        "action":  "Updated ticket NYC-90412 status to \u0027Under Review\u0027",
+        "target":  "NYC-90412"
+    },
+    {
+        "id":  "AUD-5058",
+        "timestamp":  "2026-12-25T04:41:47.0285837Z",
+        "actor":  "Access Manager",
+        "role":  "Super Administrator",
+        "category":  "SECURITY",
+        "action":  "Switched test session to account sarah_dispatch",
+        "target":  "ADM-002"
+    },
+    {
+        "id":  "AUD-1042",
+        "timestamp":  "2026-12-25T03:45:00Z",
+        "actor":  "Nycon Master Administrator",
+        "role":  "Super Administrator",
+        "category":  "SECURITY",
+        "action":  "Issued delegation pass PASS-9001 (redacted)",
+        "target":  "PASS-9001"
+    },
+    {
+        "id":  "AUD-1041",
+        "timestamp":  "2026-12-25T02:18:00Z",
+        "actor":  "Marcus Vance - Chief Field Engineer",
+        "role":  "Fleet Maintenance Engineer",
+        "category":  "TELEMETRY",
+        "action":  "Engaged Service Hold on St. Jude Metro Medical Car #02 (Brake Harmonic Var.)",
+        "target":  "FLT-SJM-02"
+    },
+    {
+        "id":  "AUD-1040",
+        "timestamp":  "2026-12-24T19:10:00Z",
+        "actor":  "Sarah Chen - Chief Dispatcher",
+        "role":  "Dispatch \u0026 Triage Admin",
+        "category":  "DISPATCH",
+        "action":  "Dispatched quote proposal \u0026 3D glass renders to Azure Grand Ocean Resort",
+        "target":  "NYC-88204"
+    },
+    {
+        "id":  "AUD-1039",
+        "timestamp":  "2026-12-24T14:05:00Z",
+        "actor":  "Sarah Chen - Chief Dispatcher",
+        "role":  "Dispatch \u0026 Triage Admin",
+        "category":  "DISPATCH",
+        "action":  "Moved Apex Coastal Towers inquiry to Under Review",
+        "target":  "NYC-90412"
+    },
+    {
+        "id":  "AUD-1038",
+        "timestamp":  "2026-12-24T09:00:00Z",
+        "actor":  "System Core",
+        "role":  "Automated Telemetry",
+        "category":  "SYSTEM",
+        "action":  "Daily EN 81-20 safety diagnostics completed across 1,420 active shafts (99.98% SLA)",
+        "target":  "GLOBAL-FLEET"
+    }
+]
